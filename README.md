@@ -19,7 +19,7 @@ Claude Code の決まった場面で自動的に走らせる仕組みです。�
 
 | フック | いつ走るか | 用途 | 状態 | 最終更新 |
 |---|---|---|---|---|
-| [worklog-on-stop.sh](hooks/worklog-on-stop.sh) | Stop（応答の終わり） | 作業がたまった区切りで、作業ログ（daily-work-log）の作成を自動で走らせる | 運用中 | 2026-12-07 |
+| [worklog-on-stop.sh](hooks/worklog-on-stop.sh) | Stop（応答の終わり） | 作業がたまった区切りで、作業ログ（daily-work-log）の作成を自動で走らせる | 運用中 | 2026-12-08 |
 
 **Claude Code はこのリポジトリのフックを直接は読み込みません。** `~/.claude/hooks/` にコピーし、`~/.claude/settings.json` に登録して使います。入れ方・止め方は [hooks/README.md](hooks/README.md) にあります。
 
