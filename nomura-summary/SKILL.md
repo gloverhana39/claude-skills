@@ -15,12 +15,16 @@ description: "Only when the user explicitly types /nomura-summary: summarize a N
 - スキル資材（Git管理）：`/Users/hideo/claude-skills/nomura-summary/`（GitHub `gloverhana39/claude-skills` の Mac 上の作業コピー）
   - `assets/FreeForm_Form16-10(メイリオ).pptx`：必ず使うテンプレート（16:10、白地、メイリオ。EIZOロゴは削除済み）
   - `scripts/nomura_deck.py`：作図ヘルパー（python-pptx）。表紙（写真付き）、本文スライド、カード、KPI、フロー、表、CIO VIEWマトリクス、写真・図表の配置（`image_fill` / `image_fit`）、ネイティブの棒グラフ（縦・横・積み上げ、系列ごとのラベル色）と折れ線グラフ（`line_chart`、予想値の推移など）を描く
+  - `scripts/preview.py`：できたデッキの各スライドを画像に描き起こす（はみ出しは赤枠で表示）。Mac に LibreOffice がなくても動く
   - `scripts/extract_figures.py`：原資料PDFから写真と図表を切り出す（左右2枚組の図は見出しの位置で自動的に分け、下端は直下の「出所」行で切る）
   - `examples/build_cio_monthly.py`：CIO Monthly 2026年10月号（16枚、図表・写真入り）の完成例。月次・図表の多い資料の手本
   - `examples/build_weekly.py`：野村週報 2026年10月26日号（11枚）の完成例。週次資料の手本
   - `examples/build_fx_weekly.py`：国際金融為替ウィークリー 2026年10月26日号（15枚）の完成例。為替資料の手本
   - `examples/build_n21g.py`：Nomura21 Global 2026年11月号（16枚）の完成例。銘柄入れ替えのある月次資料の手本
   - `README.md`：ユーザー向けの取扱説明書／`CHANGELOG.md`：変更履歴
+- Mac で動かすときの道具：`pdftotext` など（poppler。なければ `brew install poppler`）と、python-pptx・Pillow。
+  後者は `nomura-summary/.venv` に入れてある。`.venv/bin/python` で各スクリプトを実行する。
+  入っていなければ `python3 -m venv .venv && .venv/bin/pip install python-pptx Pillow defusedxml` で作る。
 - 本文スライドは「タイトルのみ」レイアウトを使う（`Deck.slide()` が自動で選ぶ）。テンプレートからEIZOロゴは削除済みで、ロゴは入れない。
 - Macと連携していない、または上記2つのフォルダ（資料の保管先と `/Users/hideo/claude-skills`）が未接続なら、アクセスをリクエストする（どちらもパスに記号がなく、通常どおり依頼できる）。承認されなければ、デスクトップアプリの「＋」→「フォルダを追加」を案内して止まる。
 - device_bash が使えない環境では、device_stage_files で資料と資材をワークスペースに取り込み、作業後に device_commit_files で書き戻す。
@@ -95,13 +99,15 @@ description: "Only when the user explicitly types /nomura-summary: summarize a N
 5. 本文は10.5〜12pt、注記は9pt以上にする。
 
 ## 7. 検証（必須）
-- anthropic-skills:pptx スキルを読み込み、その `scripts/office/validate.py 出力.pptx --original テンプレート.pptx` を実行する。
-- PDFに変換して全スライドを画像で確認し、次の点を直す。
-  - はみ出し・重なり・不自然な改行（単位だけが次の行に落ちていないかも見る）
-  - 図表の切れ
-  - 余白の偏り
-- サンドボックスにメイリオはないので、プレビューは近似と考え、文字量には1割程度の余裕を持たせる。
-- 数値と判断を原資料と突き合わせる（特にCIO VIEWの段階と前月比較）。
+1. anthropic-skills:pptx スキルの `scripts/office/validate.py 出力.pptx --original テンプレート.pptx` を実行する。
+2. `python3 scripts/preview.py 出力.pptx <出力dir>` で全スライドを画像にし、**必ず目視する**。
+   - 赤枠＝文字が枠に収まっていない箇所。超過量も標準出力に出る
+   - 緑線＝本文エリアの目安（x 0.4〜9.6 in、y 0.95〜5.35 in）
+   - 次の点を直す：はみ出し・重なり・不自然な改行（単位や数字の桁が次の行に落ちていないか）、図表の切れ、余白の偏り
+   - 横長のグラフを2枚並べると小さくなりすぎる。図の縦横比を見て、幅を広げて下に要点を置く形に変える
+3. 数値と判断を原資料と突き合わせる（特にCIO VIEWの段階と前月比較）。
+- Mac の PowerPoint / Keynote は AppleScript からサンドボックス外のファイルを開けず（-9074 / -609）、PDF 変換での確認はできない。`preview.py` で代用する。
+- 描画に使う書体はメイリオより細いので、表示は近似と考え、文字量には1割程度の余裕を持たせる。
 
 ## 8. 保存と報告
 - 保存先：

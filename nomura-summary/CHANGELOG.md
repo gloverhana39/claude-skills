@@ -1,5 +1,15 @@
 # nomura-summary 変更履歴
 
+## v1.3.0（2026-12-07）
+
+- `scripts/preview.py` を追加。作ったデッキの各スライドを画像に描き起こし、文字が枠に収まらない箇所を赤枠で示す。
+  Mac の PowerPoint / Keynote は AppleScript からサンドボックス外のファイルを開けず（-9074 / -609）、
+  PDF 変換での目視確認ができないため、その代用。
+- `SKILL.md` §7（検証）を、validate.py → preview.py での目視 → 原資料との突き合わせ、の3手順に書き換え。
+  横長のグラフを2枚並べると小さくなりすぎる点への注意も追記。
+- `SKILL.md` §1 に、Mac で動かすときの道具（poppler、python-pptx・Pillow を入れた `.venv`）を明記。
+- 作成済みのデッキに CIO Monthly 2026年12月号（16枚）を追加。
+
 ## v1.2.0（2026-10-29）
 
 - Nomura21 Global に対応。SKILL.md に標準構成と図の切り出し方（MEMO欄・注記欄を除く）を追加
