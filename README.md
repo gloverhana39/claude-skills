@@ -12,6 +12,7 @@ Claude 用のスキルをまとめて管理するリポジトリです。
 |---|---|---|---|---|
 | [nomura-summary](nomura-summary/) | `/nomura-summary <資料>` | 野村證券の投資・為替・金融経済資料（PDF）を要約し、テンプレートを使った編集できるPowerPointにまとめる | 運用中 | 2026-12-07 |
 | [cio-monthly-digest](cio-monthly-digest/) | `/cio-monthly-digest` | 野村證券「CIO Monthly」の最新号を文章で要約し、過去号と比べて投資判断・予想値・テーマの変化を押さえる | 運用中 | 2026-12-07 |
+| [daily-work-log](daily-work-log/) | `/daily-work-log`、「記録して」「日報」 | Claude で行った作業を1日1ファイルの作業ログ（Markdown）にまとめ、Obsidian の保管庫 `~/SecondBrain/Inbox/` に保存する | 運用中 | 2026-12-08 |
 
 ## フック一覧
 
@@ -19,7 +20,7 @@ Claude Code の決まった場面で自動的に走らせる仕組みです。�
 
 | フック | いつ走るか | 用途 | 状態 | 最終更新 |
 |---|---|---|---|---|
-| [worklog-on-stop.sh](hooks/worklog-on-stop.sh) | Stop（応答の終わり） | 作業がたまった区切りで、作業ログ（daily-work-log）の作成を自動で走らせる | 運用中 | 2026-12-08 |
+| [worklog-on-stop.sh](hooks/worklog-on-stop.sh) | Stop（応答の終わり） | 作業がたまった区切りで、作業ログ（[daily-work-log](daily-work-log/)）の作成を自動で走らせる | 運用中 | 2026-12-08 |
 
 **Claude Code はこのリポジトリのフックを直接は読み込みません。** `~/.claude/hooks/` にコピーし、`~/.claude/settings.json` に登録して使います。入れ方・止め方は [hooks/README.md](hooks/README.md) にあります。
 
