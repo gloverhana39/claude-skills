@@ -21,6 +21,26 @@ import re
 import shutil
 import subprocess
 import sys
+import unicodedata
+
+# 原資料のフォルダ。読むだけで、ここには何も書かない。
+PROTECTED_ROOTS = ("/Users/hideo/disk01/02_Assets(資産)",)
+
+
+def _canon(path: str) -> str:
+    return unicodedata.normalize("NFC", os.path.realpath(os.path.expanduser(path)))
+
+
+def refuse_protected(outdir: str) -> None:
+    """出力先が原資料のフォルダの中なら止める。"""
+    target = _canon(outdir)
+    for root in PROTECTED_ROOTS:
+        root_c = _canon(root)
+        if target == root_c or target.startswith(root_c + os.sep):
+            raise SystemExit(
+                f"出力先が原資料のフォルダの中です（読むだけの場所）: {outdir}\n"
+                "一時フォルダ（scratchpad）など、原資料の外を指定してください。"
+            )
 
 
 def need(tool: str) -> str:
@@ -76,6 +96,7 @@ def main():
         raise SystemExit(f"PDF が見つかりません: {pdf}")
 
     outdir = os.path.abspath(args.outdir)
+    refuse_protected(outdir)
     os.makedirs(outdir, exist_ok=True)
 
     total = page_count(pdf)
