@@ -12,6 +12,9 @@ description: "Only when the user explicitly types /nomura-summary: summarize a N
 
 ## 1. 前提と置き場所
 - 資料の保管先（ユーザーのMac）：`/Users/hideo/disk01/02_Assets(資産)/01_資産運用/01_野村證券_全般/011_公表情報`
+  - **読むだけ。** この中には、フォルダの作成・ファイルの書き込み・移動・削除を一切しない（作業用の一時ファイルも置かない）。ユーザーの設定でも、ここへの書き込みは禁止されている。中に `cd` せず、絶対パスで読む。
+  - スクリプト（`nomura_deck.py` の `save`、`extract_figures.py`、`preview.py`）は、書き込み先がこのフォルダの中だと止まる。
+- 成果物の保存先：`/Users/hideo/claude-work/資産管理(Main)/` の下（→ 8. 保存と報告）
 - スキル資材（Git管理）：`/Users/hideo/claude-skills/nomura-summary/`（GitHub `gloverhana39/claude-skills` の Mac 上の作業コピー）
   - `assets/FreeForm_Form16-10(メイリオ).pptx`：必ず使うテンプレート（16:10、白地、メイリオ。EIZOロゴは削除済み）
   - `scripts/nomura_deck.py`：作図ヘルパー（python-pptx）。表紙（写真付き）、本文スライド、カード、KPI、フロー、表、CIO VIEWマトリクス、写真・図表の配置（`image_fill` / `image_fit`）、ネイティブの棒グラフ（縦・横・積み上げ、系列ごとのラベル色）と折れ線グラフ（`line_chart`、予想値の推移など）を描く
@@ -26,7 +29,7 @@ description: "Only when the user explicitly types /nomura-summary: summarize a N
   後者は `nomura-summary/.venv` に入れてある。`.venv/bin/python` で各スクリプトを実行する。
   入っていなければ `python3 -m venv .venv && .venv/bin/pip install python-pptx Pillow defusedxml` で作る。
 - 本文スライドは「タイトルのみ」レイアウトを使う（`Deck.slide()` が自動で選ぶ）。テンプレートからEIZOロゴは削除済みで、ロゴは入れない。
-- Macと連携していない、または上記2つのフォルダ（資料の保管先と `/Users/hideo/claude-skills`）が未接続なら、アクセスをリクエストする（どちらもパスに記号がなく、通常どおり依頼できる）。承認されなければ、デスクトップアプリの「＋」→「フォルダを追加」を案内して止まる。
+- Macと連携していない、または上記のフォルダ（資料の保管先・`/Users/hideo/claude-skills`・成果物の保存先）が未接続なら、アクセスをリクエストする（資料の保管先は読むためだけに登録する）。承認されなければ、デスクトップアプリの「＋」→「フォルダを追加」を案内して止まる。
 - device_bash が使えない環境では、device_stage_files で資料と資材をワークスペースに取り込み、作業後に device_commit_files で書き戻す。
 
 ## 2. 対象資料を決める
@@ -93,7 +96,7 @@ description: "Only when the user explicitly types /nomura-summary: summarize a N
 
 ## 6. 作成手順
 1. 資材一式と対象PDF（＋前号）を取り込む。
-2. `extract_figures.py` で写真・図表を切り出し、目視で確認・修正する。使うファイルは分かりやすい名前（`photo_cover.jpg`、`fig2_1.png` など）にコピーする。
+2. `extract_figures.py` で写真・図表を一時フォルダ（scratchpad）に切り出し、目視で確認・修正する。使うファイルは分かりやすい名前（`photo_cover.jpg`、`fig2_1.png` など）にコピーする。
 3. 月次・図表の多い資料は `examples/build_cio_monthly.py`、週次は `examples/build_weekly.py`、為替資料は `examples/build_fx_weekly.py`、Nomura21 Global は `examples/build_n21g.py` を手本に `build_<シリーズ>_<号>.py` を書く（作業用のスクリプトはリポジトリに入れない）。引数は `<scriptsのdir> <テンプレート> <出力.pptx> <画像dir>`。
 4. 本文エリアは x 0.4〜9.6 in、y 0.95〜5.35 in。右下のスライド番号に重ねない。
 5. 本文は10.5〜12pt、注記は9pt以上にする。
@@ -110,11 +113,14 @@ description: "Only when the user explicitly types /nomura-summary: summarize a N
 - 描画に使う書体はメイリオより細いので、表示は近似と考え、文字量には1割程度の余裕を持たせる。
 
 ## 8. 保存と報告
-- 保存先：
-  - 号ごとのフォルダがある場合：そのフォルダ内の `可視化(Claude)/`
-  - CIO Monthly：`CIO_Monthly/<年>/解説CIO_Monthly(<年>年<月>月号)/可視化(Claude)/`
-  - PDFがシリーズ直下に並んでいる場合：`<シリーズ>/可視化(Claude)/`
-- ファイル名：`<資料名>(<号>)_要約.pptx`
+- 保存先（原資料フォルダの外）：
+  - CIO Monthly：`/Users/hideo/claude-work/資産管理(Main)/CIO_Monthly/成果物/`（`/cio-monthly-digest` の要約と同じ場所）
+  - それ以外：`/Users/hideo/claude-work/資産管理(Main)/野村資料/成果物/<シリーズ名>/`（例：`野村週報/`、`国際金融為替Weekly/`）
+  - **原資料フォルダ（`02_Assets(資産)` 以下）には保存しない。** 号ごとの `可視化(Claude)/` も使わない（過去の成果物があるので、参考に読むのはよい）。
+  - フォルダがなければ、上の保存先に限って作ってよい。
+- ファイル名：`<作成日YYYYMMDD>_<資料名>(<号>)_要約.pptx`（例：`20261210_野村週報(2026年10月26日_第4028号)_要約.pptx`）
+  - 同じ名前のファイルがあれば上書きしない。`_2` を付けるか、ユーザーに確かめる。
+- 作業用の一時ファイル（切り出した図表・プレビュー画像・build スクリプト）は一時フォルダに置き、資料フォルダにも成果物フォルダにも残さない。
 - 返答は短くする。対象号、枚数、今号の要点1〜2行、保存先を伝え、ファイルも送る。
 
 ## 9. 資材と説明書の保守（Git管理）

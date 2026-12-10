@@ -9,6 +9,8 @@ python3 extract_figures.py <資料.pdf> <出力dir> [--dpi 250]
   figures.tsv       … 切り出し一覧（ファイル名・ページ・座標・見出し）
   contact.jpg       … 一覧の縮小画像（目視確認用。必ず見て、ずれていれば座標を直して切り直す）
 
+<出力dir> は一時フォルダにする。原資料フォルダ（02_Assets(資産) 以下）を指定すると止まる。
+
 座標はPDFのポイント単位。手動で切り直すときは crop(pdf, page, x0, y0, x1, y1, out) を使う。
 """
 import os
@@ -17,6 +19,21 @@ import subprocess
 import sys
 import glob
 from PIL import Image
+
+# 原資料フォルダ。読むだけで、ここには何も書かない。
+ORIGINALS_ROOT = "/Users/hideo/disk01/02_Assets(資産)"
+
+
+def refuse_originals(path):
+    """書き込み先が原資料フォルダの中なら止める。"""
+    p = os.path.realpath(os.path.abspath(path))
+    root = os.path.realpath(ORIGINALS_ROOT)
+    if p == root or p.startswith(root + os.sep):
+        raise SystemExit(
+            f"書き込み先が原資料フォルダの中です: {p}\n"
+            "原資料フォルダは読むだけです。成果物は ~/claude-work/資産管理(Main)/ の下、"
+            "作業ファイルは一時フォルダに置いてください。"
+        )
 
 CAPTION = re.compile(r"^(図表\s*\d+(-\d+)?|図\s*\d+)")
 
@@ -33,7 +50,9 @@ def render(pdf, page, dpi, tmp):
 
 
 def crop(pdf, page, x0, y0, x1, y1, out, dpi=250, tmp=None):
+    refuse_originals(out)
     tmp = tmp or os.path.dirname(out) or "."
+    refuse_originals(tmp)
     os.makedirs(tmp, exist_ok=True)
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     im = render(pdf, page, dpi, tmp)
@@ -61,6 +80,7 @@ def lines_by_page(pdf, tmp):
 def main():
     pdf, outdir = sys.argv[1], sys.argv[2]
     dpi = int(sys.argv[sys.argv.index("--dpi") + 1]) if "--dpi" in sys.argv else 250
+    refuse_originals(outdir)
     os.makedirs(outdir, exist_ok=True)
     tmp = os.path.join(outdir, "_tmp")
     os.makedirs(tmp, exist_ok=True)

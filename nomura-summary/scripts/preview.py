@@ -19,6 +19,21 @@ import argparse
 import io
 import os
 
+# 原資料フォルダ。読むだけで、ここには何も書かない。
+ORIGINALS_ROOT = "/Users/hideo/disk01/02_Assets(資産)"
+
+
+def refuse_originals(path):
+    """書き込み先が原資料フォルダの中なら止める。"""
+    p = os.path.realpath(os.path.abspath(path))
+    root = os.path.realpath(ORIGINALS_ROOT)
+    if p == root or p.startswith(root + os.sep):
+        raise SystemExit(
+            f"書き込み先が原資料フォルダの中です: {p}\n"
+            "原資料フォルダは読むだけです。成果物は ~/claude-work/資産管理(Main)/ の下、"
+            "作業ファイルは一時フォルダに置いてください。"
+        )
+
 from PIL import Image, ImageDraw, ImageFont
 from pptx import Presentation
 from pptx.util import Emu
@@ -105,6 +120,7 @@ def draw_text_frame(img, draw, tf, x, y, w, h, S, overflow):
 
 
 def render(pptx_path, outdir, dpi=130):
+    refuse_originals(outdir)
     os.makedirs(outdir, exist_ok=True)
     prs = Presentation(pptx_path)
     SW, SH = prs.slide_width / 914400, prs.slide_height / 914400
