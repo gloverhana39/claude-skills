@@ -9,6 +9,8 @@ poppler の pdftotext / pdfinfo / pdftoppm を使う。
     python3 extract_text.py <資料.pdf> <出力dir> --render 1,3,5     # 指定ページを画像に
     python3 extract_text.py <資料.pdf> <出力dir> --render all --dpi 110
 
+<出力dir> は一時フォルダにする。原資料フォルダ（02_Assets(資産) 以下）を指定すると止まる。
+
 出力:
     <出力dir>/p01.txt, p02.txt, ...   ページごとのテキスト
     <出力dir>/all.txt                 全文（===== p.N ===== の区切り付き）
@@ -21,6 +23,15 @@ import re
 import shutil
 import subprocess
 import sys
+
+# 原資料フォルダ。読むだけで、ここには何も書かない。
+ORIGINALS_ROOT = "/Users/hideo/disk01/02_Assets(資産)"
+
+
+def inside(path: str, root: str) -> bool:
+    path = os.path.realpath(path)
+    root = os.path.realpath(root)
+    return path == root or path.startswith(root + os.sep)
 
 
 def need(tool: str) -> str:
@@ -76,6 +87,11 @@ def main():
         raise SystemExit(f"PDF が見つかりません: {pdf}")
 
     outdir = os.path.abspath(args.outdir)
+    if inside(outdir, ORIGINALS_ROOT):
+        raise SystemExit(
+            f"出力先が原資料フォルダの中です: {outdir}\n"
+            "原資料フォルダは読むだけです。一時フォルダを出力先にしてください。"
+        )
     os.makedirs(outdir, exist_ok=True)
 
     total = page_count(pdf)
