@@ -1,5 +1,14 @@
 # nomura-summary 変更履歴
 
+## v1.4.0（2026-12-10）
+
+- 保存先を原資料フォルダの外に変更。CIO Monthly は `~/claude-work/資産管理(Main)/CIO_Monthly/成果物/`、
+  それ以外は `~/claude-work/資産管理(Main)/野村資料/成果物/<シリーズ名>/`。号ごとの `可視化(Claude)/` には書かない。
+- ファイル名を `<作成日YYYYMMDD>_<資料名>(<号>)_要約.pptx` にし、上書きしないことを追加。
+- `SKILL.md` §1 に、原資料フォルダは読むだけ（作成・書き込み・移動・削除をしない、`cd` しない）と明記。
+- `scripts/nomura_deck.py`（`save`）・`extract_figures.py`・`preview.py`：書き込み先が原資料フォルダの中なら止まるようにした。
+- 理由：ユーザーの「原資料は読むだけ」のルールと、`~/.claude/settings.json` の編集禁止設定にぶつかるため。
+
 ## v1.3.0（2026-12-07）
 
 - `scripts/preview.py` を追加。作ったデッキの各スライドを画像に描き起こし、文字が枠に収まらない箇所を赤枠で示す。
