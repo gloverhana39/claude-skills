@@ -15,7 +15,7 @@ SecondBrain の作業ログ（`Inbox/YYYY-MM-DD.md`）を読んで、その日1�
 
 ## 使い方
 
-- 自動：毎朝 7:00 の定期タスク「【毎朝】日報」が動きます（指示文の写しは [scheduled-task/prompt.md](scheduled-task/prompt.md)）
+- 自動：毎朝 6:30 の定期タスク「【毎朝】日報」が動きます（指示文の写しは [scheduled-task/prompt.md](scheduled-task/prompt.md)）
 - 手動：Claude に「日報を作って」「12月11日の日報を作って」と頼みます
 
 ## ファイル
