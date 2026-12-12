@@ -6,6 +6,9 @@
 #   Claude に差し戻す（decision: block）。条件を満たさなければ何もせず静かに終わる。
 #
 # 走らせない条件（暴走・雑音の防止）
+#   0. 最初の依頼文に目印 SKIP_MARK があるセッションでは走らない（定期タスクなど）
+#      判定できなかったとき（記録が壊れている、jq が無いなど）は、目印なしとみなして
+#      今までどおり動く。誤って止まるより、余計に走るほうを選ぶ。
 #   1. stop_hook_active … このフック自身が起こしたターンでは走らない（無限ループ防止）
 #   2. 記録が FIRST_MIN 行未満 … ひと言のやり取りでは走らない
 #   3. 道具を使った回数が TOOLS_MIN 未満 … 雑談・相談だけのセッションでは走らない
@@ -25,6 +28,7 @@ STATE_DIR="$HOME/.claude/worklog-state"
 FIRST_MIN=80    # 最初に走らせる最小の記録行数
 GROW_MIN=120    # 前回から増えた行数がこれ以上になったら、続きを追記させる
 TOOLS_MIN=8     # 道具を使った応答の回数の下限（これ未満は雑談とみなす）
+SKIP_MARK='<!-- worklog:skip -->'  # 最初の依頼文にこれがあれば走らない
 
 input=$(cat)
 
@@ -37,6 +41,18 @@ sid=$(val '.session_id // empty')
 tr=$(val '.transcript_path // empty')
 [ -n "$sid" ] || exit 0
 [ -f "$tr" ] || exit 0
+
+# 0) 目印のあるセッション（定期タスクなど）では何もしない
+#    見るのは記録の最初の "type":"user" の行（＝最初の依頼文）だけ。ふつうのセッションで
+#    目印の話をしても止まらないようにするため。依頼文の前にシステムの注記が付くことが
+#    あるので、行頭ではなく本文のどこかに目印があれば止める。
+#    jq -c で1件＝1行の JSON 文字列にして先頭の1件だけ取り、もう一度 jq で中身に戻す。
+#    壊れた行は fromjson? で読み飛ばす。どこかで失敗すれば first_text は空になり、止めない。
+first_text=$(jq -R -c 'fromjson? | select(type == "object" and .type == "user")
+  | .message.content
+  | if type == "string" then . else ([.[]? | .text? // empty] | join("\n")) end' \
+  "$tr" 2>/dev/null | head -n 1 | jq -r '.' 2>/dev/null)
+case "$first_text" in *"$SKIP_MARK"*) exit 0 ;; esac
 
 lines=$(wc -l < "$tr" | tr -d ' ')
 case "$lines" in ''|*[!0-9]*) exit 0 ;; esac
