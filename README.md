@@ -13,6 +13,7 @@ Claude 用のスキルをまとめて管理するリポジトリです。
 | [nomura-summary](nomura-summary/) | `/nomura-summary <資料>` | 野村證券の投資・為替・金融経済資料（PDF）を要約し、テンプレートを使った編集できるPowerPointにまとめる | 運用中 | 2026-12-10 |
 | [cio-monthly-digest](cio-monthly-digest/) | `/cio-monthly-digest` | 野村證券「CIO Monthly」の最新号を文章で要約し、過去号と比べて投資判断・予想値・テーマの変化を押さえる | 運用中 | 2026-12-10 |
 | [daily-work-log](daily-work-log/) | `/daily-work-log`、「記録して」「日報」 | Claude で行った作業を1日1ファイルの作業ログ（Markdown）にまとめ、Obsidian の保管庫 `~/SecondBrain/Inbox/` に保存する | 運用中 | 2026-12-08 |
+| [daily-report](daily-report/) | 「日報を作って」、毎朝の定期タスク | 作業ログを読んで1日分のまとめの日報を `~/SecondBrain/日報/` に作る。抜けている日は直近14日分まで埋める | 試験中 | 2026-12-12 |
 
 ## フック一覧
 
