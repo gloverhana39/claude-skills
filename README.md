@@ -31,7 +31,7 @@ Claude Code の決まった場面で自動的に走らせる仕組みです。�
 
 ```
 <スキル名>/
-├─ SKILL.md        … スキル本体（Claude に保存する内容と同じもの）
+├─ SKILL.md        … スキル本体（Claude Code が読み込むもの）
 ├─ README.md       … 取扱説明書（人が読むもの）
 ├─ CHANGELOG.md    … このスキルだけの変更履歴
 ├─ scripts/        … スキルが使うプログラム
@@ -60,11 +60,37 @@ Claude Code の決まった場面で自動的に走らせる仕組みです。�
 - 原資料（PDF など）、スキルで作った成果物（要約デッキ・要約 Markdown など）、原資料から切り出した画像
   → 著作物・個人の資料のため。`.gitignore` で除外しています。
 
-## Claude に保存されたスキルとの関係
+## スキルの入れ方（Claude Code で使う）
 
-- Claude が実際に使うのは、Claude の設定に保存されたスキル（SKILL.md の内容）です。このリポジトリと自動では連動しません。
-- SKILL.md を変更したときは、Claude の画面で表示されるスキル更新の案を保存して、内容をそろえます。
-- `scripts/` `assets/` `examples/` は、スキルが Mac の `~/claude-skills/<スキル名>/` から直接読み込みます。Mac で `git pull` すれば最新になります。
+スキルは **Claude Code だけで使います**（2026-12-12 から。Claude の設定にアップロードした版は消しました）。
+`~/.claude/skills/<スキル名>` を、このリポジトリの `~/claude-skills/<スキル名>` へのシンボリックリンクにして読み込みます。
+
+- いまリンクしているもの：`cio-monthly-digest`・`nomura-summary`・`daily-work-log`・`daily-report` の4つ
+- **マージすれば、Claude Code ではすぐに新しい版が使われます。** zip を作って上げ直す必要はありません。
+- **`~/claude-skills` の作業コピーは、いつも `main` にしておきます。** ブランチでの作業は、一時的な git worktree で行います。
+  リンク先は作業コピーそのものなので、作業コピーで別のブランチに切り替えると、作りかけの版がすべてのセッションで動いてしまうためです。
+
+```
+# ブランチでの作業（作業コピーは main のまま）
+cd ~/claude-skills
+git worktree add ../claude-skills-wt -b fix/<内容> main
+# … ../claude-skills-wt で編集・コミット・push し、PR を作る …
+git worktree remove ../claude-skills-wt   # マージしたら片付ける
+```
+
+### 新しいスキルを足したとき
+
+リポジトリの `main` にスキルのフォルダが入ったら、リンクを1つ張ります。
+
+```
+ln -s ~/claude-skills/<スキル名> ~/.claude/skills/<スキル名>
+ls -l ~/.claude/skills/   # リンク先が ~/claude-skills/<スキル名> になっているか確かめる
+```
+
+### チャットやスマホでも使いたくなったら
+
+スキルのフォルダを zip にして、Claude の「カスタマイズ → Skills」にアップロードすれば使えます。
+ただし、アップロードした版はこのリポジトリと自動では連動しないので、変えるたびに上げ直しが要ります。
 
 ## Mac での基本操作
 
